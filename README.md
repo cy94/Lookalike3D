@@ -21,7 +21,7 @@ This repository contains:
 - `lookalike3d/`, `train.py`, `test.py`, `infer.py`: the multiview pair classifier (identical / similar / different), with training, evaluation and inference.
 - `sam3d/`: single-view and joint (multi-instance / multi-view) 3D reconstruction with [SAM 3D Objects](https://github.com/facebookresearch/sam-3d-objects). See [sam3d/README.md](sam3d/README.md).
 
-The 3DTwins dataset and pretrained checkpoints are coming soon.
+The pretrained classifier is in `checkpoints/lookalike3d_3dtwins.ckpt` (the paper model: IoU 0.65 identical / 0.18 similar / 0.65 different, mean 0.49 on the 3DTwins val split). The 3DTwins dataset is coming soon.
 
 ## Pair classifier (identical / similar / different)
 
@@ -113,7 +113,7 @@ python train.py data.root=/path/to/3dtwins
 
 The defaults in `configs/` are the paper settings: DINOv2-small, layers `[1,3,5,8]` concatenated,
 1 block of `[frame, object, global]` attention, 8 heads, dim 256, RoPE frequency 10000, 5 views
-averaged, the triplet loss with margins `[0.4, 0.4, 0.8]`, Adam with lr 1e-4, batch size 64, and
+averaged, the triplet loss with margins `[0.4, 0.4, 0.8]`, Adam with lr 5e-5, batch size 128, and
 rotation / flip / color-jitter / crop augmentation.
 
 Outputs go to `<general.output_dir>/<general.experiment_name>/` (by default
@@ -136,8 +136,8 @@ Useful options:
 ### Evaluation
 
 ```bash
-python test.py data.root=/path/to/3dtwins general.checkpoint=/path/to/best.ckpt
-# or: bash scripts/test.sh /path/to/3dtwins /path/to/best.ckpt
+python test.py data.root=/path/to/3dtwins general.checkpoint=checkpoints/lookalike3d_3dtwins.ckpt
+# or: bash scripts/test.sh /path/to/3dtwins checkpoints/lookalike3d_3dtwins.ckpt
 ```
 
 This prints overall and per-class precision, recall, accuracy, F1, IoU and the confusion matrix
@@ -149,7 +149,7 @@ overrides as in training, for example `+experiment=dinov2_baseline`.
 ### Inference on your own crops
 
 ```bash
-python infer.py --checkpoint /path/to/best.ckpt \
+python infer.py --checkpoint checkpoints/lookalike3d_3dtwins.ckpt \
     --obj1 obj1_view0.jpg obj1_view1.jpg obj1_view2.jpg \
     --obj2 obj2_view0.jpg obj2_view1.jpg
 ```
