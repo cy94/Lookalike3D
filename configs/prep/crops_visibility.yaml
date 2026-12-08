@@ -1,0 +1,64 @@
+# Config for the ScanNet++ toolkit's semantic/prep/semantics_2d.py
+# (https://github.com/scannetpp/scannetpp), used by scripts/prep_crops.sh.
+# For every annotated object it ranks the undistorted DSLR images by the fraction of the
+# object's mesh vertices that are visible (cached in <visiblity_cache_dir>/<scene_id>.json)
+# and saves crops from the top `visibility_topk` images to <save_dir_root>/<save_dir>/img_crops/.
+# Paths are set on the command line by scripts/prep_crops.sh.
+
+############### input data #################
+data_root: ???                 # ScanNet++ data dir (contains <scene_id>/dslr, scans, ...)
+scene_list_file: ???           # scene ids, one per line
+rasterout_dir: null
+visiblity_cache_dir: ???       # output: visibility files, one JSON per scene
+filter_scenes: []
+exclude_scenes: []
+image_type: dslr
+undistort_dslr: true
+crop_undistorted_dslr_factor: null
+create_visiblity_cache_only: false
+
+############## object / image filters ##########
+filter_images: []
+filter_obj_ids: null
+filter_objs_global: true
+filter_objkeys_list_file: ???  # from prep/make_objkey_list.py
+limit_images: null
+
+########## outputs to create ##########
+process_each_object: true
+rasterize_lib: nvdiffrast
+viz_obj_ids: false
+viz_obj_ids_txt: false
+save_undistorted_images: false
+save_semantic_gt_2d: false
+save_obj_pcs: false
+save_obj_meshes: false
+save_objid_gt_2d: false
+save_obj_crop: true
+save_obj_crop_nobg: false
+save_obj_crop_mask: false
+save_obj_full_mask: false
+save_bbox_img: false
+expand_mesh_factor: null
+semantic_classes_file: null
+viz_semantic_gt_2d: false
+semantic_2d_palette_path: null
+skip_existing_semantic_gt_2d: false
+n_proc: 8
+
+############### view selection / crops #################
+check_visibility: true
+visibility_topk: 5             # crops per object (the classifier uses 5 views)
+bbox_min_side_pix: 0
+subsample_factor: 1            # use all DSLR images
+obj_visible_thresh: 0.0
+obj_pixel_thresh: 0.0
+obj_dist_thresh: 999
+bbox_expand_factor: 0.1        # expand the 2D box by 10% on each side
+
+############### output #################
+save_dir_root: ???
+save_dir: crops                # crops go to <save_dir_root>/crops/img_crops/<scene_id>/
+
+dbg:
+  viz_obj_ids: false

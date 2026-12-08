@@ -86,6 +86,24 @@ All data paths come from one option, `data.root`:
 Every path can be overridden on its own, for example `data.crops_dir=...`,
 `data.val_dataset.pairs_dataset_cache=...` or `data.val_dataset.scene_list_file=...`.
 
+**Building the crops and visibility files from ScanNet++.** `scripts/prep_crops.sh` renders
+every annotated object into the undistorted DSLR images of its scene, writes the visibility file
+of each scene to `visibility/`, and saves crops from the 5 most visible views to `crops/img_crops/`.
+It runs `semantic/prep/semantics_2d.py` from the [ScanNet++ toolkit](https://github.com/scannetpp/scannetpp)
+with `configs/prep/crops_visibility.yaml`, on the objects listed in `pairs_cache/` (see
+`prep/make_objkey_list.py`). It needs the ScanNet++ data, a GPU and these extra packages:
+
+```bash
+pip install open3d codetiming joblib loguru imageio munch lz4 scipy pyyaml ninja
+pip install --no-build-isolation git+https://github.com/NVlabs/nvdiffrast.git
+git clone https://github.com/scannetpp/scannetpp.git   # keep the directory name `scannetpp`
+
+# all scenes in splits/{train,val}.txt
+bash scripts/prep_crops.sh /path/to/scannetpp /path/to/scannetpp_data $DATA
+# or a subset of scenes, e.g. one scene per cluster job
+bash scripts/prep_crops.sh /path/to/scannetpp /path/to/scannetpp_data $DATA scenes_part0.txt
+```
+
 **Building the pairs caches from the annotations.** If you set a split's `pairs_dataset_cache`
 to a new path and pass `general.save_data_cache_only=true`, the pairs are built from
 `annotations/`, saved to that path, and the script exits:
