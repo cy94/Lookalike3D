@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+outputs/
+multirun/
+lightning_logs/
+wandb/
+*.ckpt
+.ipynb_checkpoints/

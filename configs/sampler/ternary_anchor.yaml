@@ -1,0 +1,3 @@
+# groups all identical / similar / different pairs of each anchor object into the same batch
+_target_: lookalike3d.dataset.sampler.TernaryAnchorSampler
+batch_size: ${data.batch_size}

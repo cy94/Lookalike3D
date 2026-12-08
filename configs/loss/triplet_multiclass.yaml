@@ -1,0 +1,4 @@
+_target_: lookalike3d.losses.triplet_multiclass.Triplet_MulticlassLoss
+# identical-similar, similar-different, identical-different
+margins: [0.4, 0.4, 0.8]
+weights: [1.0, 1.0, 1.0]

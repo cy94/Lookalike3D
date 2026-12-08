@@ -1,0 +1,2 @@
+from lookalike3d.losses.triplet_multiclass import Triplet_MulticlassLoss
+from lookalike3d.losses.ternary_thresh_reg import TernaryThresholdRegLoss

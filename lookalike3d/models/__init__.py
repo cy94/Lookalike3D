@@ -1,0 +1,3 @@
+from lookalike3d.models.dino_base import DINOClassificationModel, FeatsToSimilarity
+from lookalike3d.models.dino_featsim import DINOFeatSimilarityClassifier
+from lookalike3d.models.vggt_featsim import DINOVGGTFeatSim

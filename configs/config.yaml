@@ -1,0 +1,51 @@
+# Lookalike3D pair classifier. The defaults reproduce the paper model:
+# DINOv2-small features + 1 block of frame/object/global attention over 5 views per object,
+# trained with the ternary triplet loss on 3DTwins (ScanNet++) pairs.
+#
+#   python train.py data.root=/path/to/3dtwins
+#   python test.py  data.root=/path/to/3dtwins general.checkpoint=/path/to/best.ckpt
+
+defaults:
+  - data: spp_crops_2d
+  - model: vggt_alt
+  - sampler: ternary_anchor
+  - optimizer: adam
+  - trainer: default
+  - logging: csv  # or tensorboard / wandb
+  # losses are collected in _loss_dict; add more on the CLI, e.g. +loss@_loss_dict.loss2=ternary_thresh_reg
+  - loss@_loss_dict.loss1: triplet_multiclass
+  - _self_
+
+general:
+  seed: 42
+  # set by train.py / test.py
+  train_mode: true
+  # outputs (checkpoints, logs, results) go to <output_dir>/<experiment_name>
+  output_dir: outputs
+  # default: current date and time
+  experiment_name: ${now:%Y-%m-%d_%H-%M-%S}
+  save_dir: ${general.output_dir}/${general.experiment_name}
+  # model weights to load before training / testing (Lightning .ckpt or state dict)
+  checkpoint: null
+  # raise if any weight in the checkpoint is missing / unexpected / has the wrong shape
+  strict_load: true
+  # Lightning checkpoint to resume training from (weights + optimizer + epoch)
+  resume_from: null
+  # save per-pair predictions as JSON after each evaluation
+  save_results: true
+  # build the pairs caches from the annotations, save them to data.*.pairs_dataset_cache and exit
+  save_data_cache_only: false
+  # similarity thresholds for ternary prediction:
+  #   sim < t1 -> different, t1 <= sim < t2 -> similar, sim >= t2 -> identical
+  ternary_thresholds: [0.33, 0.66]
+  # number of views per object (used by data and model)
+  num_views: 5
+
+# all the losses in one place
+loss: ${oc.dict.values:_loss_dict}
+
+hydra:
+  run:
+    dir: ${general.save_dir}/hydra
+  job:
+    chdir: false

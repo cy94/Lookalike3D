@@ -1,0 +1,5 @@
+# requires `pip install wandb` and `wandb login`
+_target_: pytorch_lightning.loggers.WandbLogger
+project: lookalike3d
+name: ${general.experiment_name}
+save_dir: ${general.save_dir}

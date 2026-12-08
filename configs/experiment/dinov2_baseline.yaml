@@ -1,0 +1,7 @@
+# @package _global_
+# DINOv2 baseline: python train.py +experiment=dinov2_baseline data.root=...
+defaults:
+  - override /model: feat_similarity
+
+general:
+  num_views: 1

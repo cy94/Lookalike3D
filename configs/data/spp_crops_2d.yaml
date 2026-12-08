@@ -1,0 +1,101 @@
+# 3DTwins pairs on ScanNet++ with multi-view object crops.
+# Everything is found relative to data.root (see docs for the layout); each path can be overridden.
+
+# root of the dataset (required)
+root: ???
+
+anno_dir: ${data.root}/annotations
+crops_dir: ${data.root}/crops
+viz_cache_dir: ${data.root}/visibility
+splits_dir: ${data.root}/splits
+pairs_cache_dir: ${data.root}/pairs_cache
+# ScanNet++ data dir, only needed to build the train cache with add_extra_pairs
+scannetpp_data_dir: null
+
+batch_size: 64
+test_batch_size: 64
+num_workers: 4
+pin_memory: false
+
+# pad images to square (white) and resize to this size
+image_size: [224, 224]
+pad_img_square: true
+img_crops_subdir: img_crops
+img_ext: jpg
+# pick the views with the highest object visibility
+use_top_view: true
+# use the views stored in the pairs cache instead of re-picking them from the visibility caches
+use_cached_image_paths: false
+num_views: ${general.num_views}
+
+collate_fn:
+  _target_: lookalike3d.dataset.collate.Collate2D
+
+train_dataset:
+  _target_: lookalike3d.dataset.spp_crops_2d.SPPCrops2DPairsDataset
+  scene_list_file: ${data.splits_dir}/train.txt
+  pairs_dataset_cache: ${data.pairs_cache_dir}/train.json
+  anno_dir: ${data.anno_dir}
+  crops_dir: ${data.crops_dir}
+  viz_cache_dir: ${data.viz_cache_dir}
+  subset: null
+  subset_num_scenes: null
+  use_top_view: ${data.use_top_view}
+  use_cached_image_paths: ${data.use_cached_image_paths}
+  num_views: ${data.num_views}
+  image_size: ${data.image_size}
+  pad_img_square: ${data.pad_img_square}
+  img_crops_subdir: ${data.img_crops_subdir}
+  img_ext: ${data.img_ext}
+  # single-view training only: random view among the top-k views
+  use_random_topk_view_during_training: null
+  # add extra identical/different anchor pairs when building the cache from annotations
+  add_extra_pairs: false
+  data_dir: ${data.scannetpp_data_dir}
+  # augmentations, applied to each view before padding and resizing
+  img_transforms:
+    - _target_: torchvision.transforms.RandomRotation
+      degrees: 10
+      fill: 255
+    - _target_: torchvision.transforms.v2.RandomHorizontalFlip
+      p: 0.5
+    - _target_: torchvision.transforms.v2.ColorJitter
+      brightness: 0.2
+      contrast: 0.2
+    - _target_: lookalike3d.utils.transforms.PercentageRandomCrop
+      min_ratio: 0.8
+      max_ratio: 1.0
+
+# fixed subset of the train set, evaluated alongside val (set pairs_dataset_cache to null to disable)
+train_eval_dataset:
+  _target_: lookalike3d.dataset.spp_crops_2d.SPPCrops2DPairsDataset
+  scene_list_file: ${data.train_dataset.scene_list_file}
+  pairs_dataset_cache: ${data.pairs_cache_dir}/train_eval.json
+  anno_dir: ${data.anno_dir}
+  crops_dir: ${data.crops_dir}
+  viz_cache_dir: ${data.viz_cache_dir}
+  subset: null
+  use_top_view: ${data.use_top_view}
+  use_cached_image_paths: ${data.use_cached_image_paths}
+  num_views: ${data.num_views}
+  image_size: ${data.image_size}
+  pad_img_square: ${data.pad_img_square}
+  img_crops_subdir: ${data.img_crops_subdir}
+  img_ext: ${data.img_ext}
+
+val_dataset:
+  _target_: lookalike3d.dataset.spp_crops_2d.SPPCrops2DPairsDataset
+  scene_list_file: ${data.splits_dir}/val.txt
+  pairs_dataset_cache: ${data.pairs_cache_dir}/val.json
+  anno_dir: ${data.anno_dir}
+  crops_dir: ${data.crops_dir}
+  viz_cache_dir: ${data.viz_cache_dir}
+  subset: null
+  subset_num_scenes: null
+  use_top_view: ${data.use_top_view}
+  use_cached_image_paths: ${data.use_cached_image_paths}
+  num_views: ${data.num_views}
+  image_size: ${data.image_size}
+  pad_img_square: ${data.pad_img_square}
+  img_crops_subdir: ${data.img_crops_subdir}
+  img_ext: ${data.img_ext}

@@ -1,0 +1,22 @@
+# DINOv2 baseline: frozen single-view DINOv2 patch features + per-patch MLP projector
+_target_: lookalike3d.models.dino_featsim.DINOFeatSimilarityClassifier
+dino_model_name: facebook/dinov2-small
+image_size: ${data.image_size}
+# projector dims (ReLU after each layer)
+feat_dims: [1024, 512, 256, 128]
+dropout: null
+
+# optional transformer encoder on the patch features of each image
+num_encoder_layers: 0
+encoder_num_heads: 4
+encoder_dim: 128
+encoder_dim_feedforward: 512
+encoder_dropout: 0.1
+
+# optional decoder layers with (bidirectional) cross attention between the two images
+use_cross_attention: true
+num_decoder_layers: 0
+decoder_num_heads: 4
+decoder_dim: 128
+decoder_dim_feedforward: 512
+decoder_dropout: 0.1

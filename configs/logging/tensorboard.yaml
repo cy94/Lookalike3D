@@ -1,0 +1,5 @@
+# requires tensorboard>=2.18 with numpy 2 (pip install tensorboard)
+_target_: pytorch_lightning.loggers.TensorBoardLogger
+save_dir: ${general.save_dir}
+name: tensorboard
+version: ''

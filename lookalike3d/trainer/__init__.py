@@ -1,0 +1,1 @@
+from lookalike3d.trainer.lightning_module import LookalikeClassification

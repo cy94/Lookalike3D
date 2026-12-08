@@ -1,0 +1,27 @@
+# Lookalike3D model: DINOv2 + alternating frame / object / global attention over multi-view crops
+_target_: lookalike3d.models.vggt_featsim.DINOVGGTFeatSim
+dino_model_name: facebook/dinov2-small
+image_size: ${data.image_size}
+
+# DINOv2 patch features from these transformer blocks (0-based) are aggregated
+dino_aggregate_layer_indices: [1, 3, 5, 8]
+# avg / min / max / concat (concat -> linear projection back to 384)
+dino_layer_agg_op: concat
+
+# number of attention blocks; each block runs one layer per entry of aa_order
+num_blocks: 1
+# frame = within one view, object = all views of one object, global = all views of both objects
+aa_order: [frame, object, global]
+num_heads: 8
+embed_dim: 256
+# 2D RoPE base frequency (0 = no RoPE)
+rope_freq: 10000
+
+# views per object
+num_input_images: ${general.num_views}
+# aggregate the per-view features of an object: avg / max / concat
+multi_img_aggregation: avg
+# learned view-index embedding
+use_frame_embed: true
+# null = flatten patch features before the cosine similarity, or avg / max pooling
+pool_patchfeats: null
