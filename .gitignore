@@ -8,3 +8,4 @@ wandb/
 *.ckpt
 .ipynb_checkpoints/
 !checkpoints/*.ckpt
+data/3dtwins/

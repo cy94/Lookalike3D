@@ -21,7 +21,7 @@ This repository contains:
 - `lookalike3d/`, `train.py`, `test.py`, `infer.py`: the multiview pair classifier (identical / similar / different), with training, evaluation and inference.
 - `sam3d/`: single-view and joint (multi-instance / multi-view) 3D reconstruction with [SAM 3D Objects](https://github.com/facebookresearch/sam-3d-objects). See [sam3d/README.md](sam3d/README.md).
 
-The pretrained classifier is in `checkpoints/lookalike3d_3dtwins.ckpt` (the paper model: IoU 0.65 identical / 0.18 similar / 0.65 different, mean 0.49 on the 3DTwins val split). The 3DTwins dataset is coming soon.
+The pretrained classifier is in `checkpoints/lookalike3d_3dtwins.ckpt` (the paper model: IoU 0.65 identical / 0.18 similar / 0.65 different, mean 0.49 on the 3DTwins val split). The 3DTwins annotations and pair lists are in [`data/3dtwins.zip`](data/3dtwins.zip); unzip it with `cd data && unzip 3dtwins.zip` (its `README.md` describes the format).
 
 ## Pair classifier (identical / similar / different)
 
@@ -54,7 +54,7 @@ DINOv2 weights (`facebook/dinov2-small`) are downloaded from the Hugging Face Hu
 
 ### Data layout
 
-All data paths come from one option, `data.root`:
+All data paths come from one option, `data.root`. The unzipped `data/3dtwins/` already holds `annotations/`, `splits/` and `pairs_cache/`; build `crops/` and `visibility/` into it with `scripts/prep_crops.sh` (below) and use `data.root=data/3dtwins`.
 
 ```
 <data.root>/
